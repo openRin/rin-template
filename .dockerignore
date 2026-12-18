@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+.rin
+.rin-plugins
+.wrangler
+data
+*.log
+.env
+.env.*
+!.env.example
+bun.lock
+bun.lockb
+docker-compose*.yml
+Dockerfile

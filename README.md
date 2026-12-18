@@ -2,16 +2,17 @@
 
 English | [简体中文](./README_zh_CN.md)
 
-Zero-code starter template for deploying an [OpenRin](https://github.com/openRin/Rin) blog to Cloudflare Workers + D1 + Queues with automated channel-based upgrades via [`@openrin/preset-blog`](https://www.npmjs.com/package/@openrin/preset-blog).
+Zero-code starter template for deploying an [OpenRin](https://github.com/openRin/Rin) blog to Cloudflare Workers + D1 + Queues — or self-hosting on any VPS with Docker / Bun — with automated channel-based upgrades via [`@openrin/preset-blog`](https://www.npmjs.com/package/@openrin/preset-blog).
 
 ## Repository Layout
 
-- `package.json` — single dependency (`@openrin/preset-blog`) and `dev` / `build` / `sync` / `deploy` / `typecheck` scripts.
+- `package.json` — single dependency (`@openrin/preset-blog`) and `dev` / `build` / `start` / `sync` / `deploy` / `typecheck` scripts.
 - `rin.config.ts` — wires the blog preset via `defineBlogAppConfig()`.
 - `wrangler.jsonc` — starter Cloudflare Workers, D1 (`DB`), and Queue (`TASK_QUEUE`) configuration.
+- `Dockerfile`, `docker-compose.yml`, `.dockerignore` — lean multi-stage Bun container setup for self-hosting on a VPS.
 - `.github/workflows/deploy.yml` — self-contained GitHub Actions build, migration, deploy, and smoke-test workflow.
 - `.github/workflows/sync-template.yml` — weekly & manual sync workflow for pulling managed template updates from `openRin/rin-template` without overwriting `wrangler.jsonc` or `rin.config.ts`.
-- `.gitignore` — ignores local build artifacts, dependencies, lockfiles, and secrets.
+- `.gitignore` — ignores local build artifacts, dependencies, lockfiles, local `./data`, and secrets.
 
 ## Quick Start
 
@@ -80,12 +81,38 @@ Then re-run the deploy workflow (or manage plugins from **Admin → Plugins & Up
 | `D1_LOCATION` | Region hint for new D1 databases (`apac`, `wnam`, `enam`, `weur`, `eeur`, `oc`; default: `apac`) |
 | `QUEUE_NAME` | Override Cloudflare Queue name (default: `rin-blog-tasks`) |
 
+## Self-Hosting on a VPS (Docker / Bun)
+
+Prefer hosting on your own Linux VPS instead of Cloudflare? OpenRin runs the **exact same compiled Worker bundle and plugins** with zero-fork parity via `openrin start` (backed by Bun's built-in SQLite D1 adapter, in-process task queue, local R2 disk bucket, and cron scheduler).
+
+### Docker Compose Quickstart
+
+```bash
+git clone https://github.com/openRin/rin-template.git my-rin-blog && cd my-rin-blog
+mkdir -p data && SITE_ORIGIN=https://blog.example.com docker compose up -d --build
+# Point Caddy / Nginx / Traefik at http://127.0.0.1:3000 with HTTPS, then open https://blog.example.com/admin/setup
+```
+
+- **SQLite Persistence (`./data`)**: All blog content and settings live in `./data/rin.sqlite` (WAL mode, migrations applied automatically on startup). Back up `./data` to back up your entire site. The container runs as non-root user `bun` (UID `1000`); if Docker created `./data` as `root`, run `chown -R 1000:1000 data`.
+- **Media Storage (Local Disk vs. External S3 / MinIO / R2)**: By default `LOCAL_BUCKET=true` stores uploaded media on disk under `./data/bucket/`. To use external S3-compatible object storage (MinIO, AWS S3, Cloudflare R2, etc.), set `LOCAL_BUCKET=false` and configure your bucket credentials in **Admin → Settings**.
+- **Reverse Proxy & `SITE_ORIGIN`**: Put Caddy, Nginx, or Traefik in front of port `3000` (override host port via `RIN_PORT`) for TLS termination, and set `SITE_ORIGIN=https://blog.example.com` so canonical URLs, RSS/sitemap links, OAuth callbacks, and notifications use your public HTTPS origin.
+- **Upgrades & Extra Plugins**: Rebuild with `docker compose up -d --build` to pick up new `@openrin/preset-blog` releases (or pass `RIN_VERSION=rc` / `RIN_PLUGINS="openRin/plugin-db-migrator#main"`).
+
+### Running Directly with Bun (No Docker)
+
+```bash
+bun install
+bun run build
+SITE_ORIGIN=https://blog.example.com bun run start -- --host 0.0.0.0 --port 3000 --data-dir ./data
+```
+
 ## Local Development
 
 ```bash
 bun install
 bun run dev      # Start local Worker + Admin dev server
 bun run build    # Production build to .rin/dist/
+bun run start    # Run the built app locally via Bun + SQLite (./data)
 bun run deploy   # Provision D1/Queue, run migrations, and deploy to Cloudflare
 ```
 

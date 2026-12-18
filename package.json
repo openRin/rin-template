@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "openrin dev",
     "build": "openrin build",
+    "start": "openrin start",
     "sync": "openrin sync",
     "deploy": "openrin deploy",
     "typecheck": "bun x -p typescript tsc --noEmit --target ESNext --module ESNext --moduleResolution bundler --skipLibCheck rin.config.ts"

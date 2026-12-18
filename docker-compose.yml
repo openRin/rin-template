@@ -1,0 +1,44 @@
+services:
+  rin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Optional: override @openrin/preset-blog channel/version (e.g. release, rc, alpha, nightly, 1.0.2)
+        RIN_VERSION: ${RIN_VERSION:-}
+        # Optional: extra GitHub/npm plugins bundled at build time (rebuild with `docker compose up -d --build`)
+        RIN_PLUGINS: ${RIN_PLUGINS:-}
+    image: rin-blog:local
+    container_name: rin-blog
+    restart: unless-stopped
+    ports:
+      - "${RIN_PORT:-3000}:3000"
+    volumes:
+      # Persists SQLite database (./data/rin.sqlite) and local media bucket (./data/bucket/)
+      - ./data:/data
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      DATA_DIR: "/data"
+      # Set to your public HTTPS origin behind Caddy / Nginx / Traefik
+      # (e.g. https://blog.example.com — used for canonical URLs, RSS/sitemap, OAuth, and notifications)
+      SITE_ORIGIN: ${SITE_ORIGIN:-}
+      # Bundled plugins reference (rebuild image when changing RIN_PLUGINS)
+      RIN_PLUGINS: ${RIN_PLUGINS:-}
+      # Store uploaded media on local disk under ./data/bucket/ ("true" by default).
+      # Set to "false" if you configure external S3 / MinIO / R2 storage in Admin Settings.
+      LOCAL_BUCKET: ${LOCAL_BUCKET:-true}
+      # Optional: enable local static HTML mirror bucket under ./data/site-bucket/
+      LOCAL_SITE_BUCKET: ${LOCAL_SITE_BUCKET:-false}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bun",
+          "-e",
+          'const r = await fetch("http://127.0.0.1:3000/api/v1/health"); if (!r.ok) process.exit(1);',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

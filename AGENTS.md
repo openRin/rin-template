@@ -4,8 +4,8 @@ Zero-code starter template for deploying an OpenRin blog on Cloudflare Workers +
 
 ## Repository Layout & Commands
 
-- Core files: `package.json`, `rin.config.ts`, `wrangler.jsonc`, `.github/workflows/deploy.yml` (self-contained deploy workflow), `.github/workflows/sync-template.yml` (weekly & manual upstream template sync), `.gitignore` (plus `README.md`, `README_zh_CN.md`, `AGENTS.md`). Keep the template minimal — never add custom application source files or extra non-essential workflows.
-- `bun run`: `dev` (`openrin dev`), `build` (`openrin build`), `sync` (`openrin sync`), `deploy` (`openrin deploy`), `typecheck` (checks `rin.config.ts` via `tsc --noEmit`).
+- Core files: `package.json`, `rin.config.ts`, `wrangler.jsonc`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.github/workflows/deploy.yml` (self-contained deploy workflow), `.github/workflows/sync-template.yml` (weekly & manual upstream template sync), `.gitignore` (plus `README.md`, `README_zh_CN.md`, `AGENTS.md`). Keep the template minimal — never add custom application source files or extra non-essential workflows.
+- `bun run`: `dev` (`openrin dev`), `build` (`openrin build`), `start` (`openrin start`), `sync` (`openrin sync`), `deploy` (`openrin deploy`), `typecheck` (checks `rin.config.ts` via `tsc --noEmit`).
 
 ## Lockfile-Free Channel Upgrade Policy
 

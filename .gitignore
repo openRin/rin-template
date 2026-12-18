@@ -1,6 +1,7 @@
 node_modules/
 .rin/
 .wrangler/
+data/
 .env
 .env.*
 !.env.example

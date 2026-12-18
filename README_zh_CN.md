@@ -2,16 +2,17 @@
 
 [English](./README.md) | 简体中文
 
-零代码启动的 [OpenRin](https://github.com/openRin/Rin) 博客模板：基于单个 [`@openrin/preset-blog`](https://www.npmjs.com/package/@openrin/preset-blog) 依赖，自动部署至 Cloudflare Workers + D1 + Queues，并支持按发布频道自动升级。
+零代码启动的 [OpenRin](https://github.com/openRin/Rin) 博客模板：基于单个 [`@openrin/preset-blog`](https://www.npmjs.com/package/@openrin/preset-blog) 依赖，支持自动部署至 Cloudflare Workers + D1 + Queues，也支持通过 Docker / Bun 直接自托管在任意 VPS 上，并按发布频道自动升级。
 
 ## 仓库结构
 
-- `package.json` — 仅声明 `@openrin/preset-blog` 单一依赖及 `dev` / `build` / `sync` / `deploy` / `typecheck` 脚本。
+- `package.json` — 仅声明 `@openrin/preset-blog` 单一依赖及 `dev` / `build` / `start` / `sync` / `deploy` / `typecheck` 脚本。
 - `rin.config.ts` — 通过 `defineBlogAppConfig()` 启用官方博客预设。
 - `wrangler.jsonc` — Cloudflare Workers、D1（`DB`）与 Queue（`TASK_QUEUE`）基础配置。
+- `Dockerfile`、`docker-compose.yml`、`.dockerignore` — 精简的多阶段 Bun 容器构建配置，用于 VPS 自托管部署。
 - `.github/workflows/deploy.yml` — 独立的 GitHub Actions 自动构建、数据库迁移、部署与冒烟检查工作流。
 - `.github/workflows/sync-template.yml` — 每周定时或手动触发的上游模板同步工作流，仅同步模板托管文件，不会覆盖你的 `wrangler.jsonc` 或 `rin.config.ts`。
-- `.gitignore` — 忽略本地依赖、构建产物、锁文件与本地环境变量。
+- `.gitignore` — 忽略本地依赖、构建产物、锁文件、本地 `./data` 数据目录与环境变量。
 
 ## 快速开始
 
@@ -80,12 +81,38 @@ openRin/plugin-db-migrator#main
 | `D1_LOCATION` | 新建 D1 数据库的地区提示（`apac`、`wnam`、`enam`、`weur`、`eeur`、`oc`，默认 `apac`） |
 | `QUEUE_NAME` | 覆盖 Cloudflare Queue 队列名（默认 `rin-blog-tasks`） |
 
+## VPS 自托管部署（Docker / Bun）
+
+如果你希望将博客部署在自己的 Linux VPS 上而非 Cloudflare，可以直接使用 `openrin start` 运行**与 Cloudflare Workers 完全一致的构建产物与插件体系**（内置 Bun SQLite D1 适配层、进程内任务队列、本地磁盘 R2 模拟与定时任务调度器），无需任何代码分叉即可与 Workers 部署保持一致体验。
+
+### Docker Compose 快速启动
+
+```bash
+git clone https://github.com/openRin/rin-template.git my-rin-blog && cd my-rin-blog
+mkdir -p data && SITE_ORIGIN=https://blog.example.com docker compose up -d --build
+# 使用 Caddy / Nginx / Traefik 将 HTTPS 域名反向代理至 http://127.0.0.1:3000，随后访问 https://blog.example.com/admin/setup 完成初始化
+```
+
+- **SQLite 数据持久化（`./data`）**：全部文章、评论与站点配置均保存在 `./data/rin.sqlite`（开启 WAL 模式，启动时自动执行数据库迁移），备份 `./data` 目录即可备份整站。容器以非 root 用户 `bun`（UID `1000`）运行；若 `./data` 由 Docker 自动以 `root` 创建，可执行 `chown -R 1000:1000 data`。
+- **媒体存储（本地磁盘 vs. 外部 S3 / MinIO / R2）**：默认开启 `LOCAL_BUCKET=true`，上传的媒体文件直接保存在 `./data/bucket/`；如需改用 MinIO、AWS S3、Cloudflare R2 等外部对象存储，将 `LOCAL_BUCKET=false` 并在 **管理后台 → 设置** 中配置对象存储参数即可。
+- **反向代理与 `SITE_ORIGIN`**：建议使用 Caddy、Nginx 或 Traefik 反代宿主机 `3000` 端口（可通过 `RIN_PORT` 修改）并启用 HTTPS，同时设置 `SITE_ORIGIN=https://blog.example.com`，确保站点 Canonical URL、RSS / Sitemap、OAuth 回调与通知链接使用正确的公网域名。
+- **升级与扩展插件**：重新执行 `docker compose up -d --build` 即可拉取最新 `@openrin/preset-blog`（也可通过 `RIN_VERSION=rc` 或 `RIN_PLUGINS="openRin/plugin-db-migrator#main"` 指定频道与扩展插件）。
+
+### 直接使用 Bun 运行（无需 Docker）
+
+```bash
+bun install
+bun run build
+SITE_ORIGIN=https://blog.example.com bun run start -- --host 0.0.0.0 --port 3000 --data-dir ./data
+```
+
 ## 本地开发
 
 ```bash
 bun install
 bun run dev      # 启动本地 Worker 与管理后台开发服务器
 bun run build    # 执行生产构建，输出至 .rin/dist/
+bun run start    # 使用 Bun + SQLite（./data）在本地运行生产构建产物
 bun run deploy   # 自动初始化 D1/Queue、执行迁移并部署到 Cloudflare
 ```
 
