@@ -10,7 +10,9 @@ services:
         RIN_PLUGINS: ${RIN_PLUGINS:-}
     image: rin-blog:local
     container_name: rin-blog
+    init: true
     restart: unless-stopped
+    stop_grace_period: 15s
     ports:
       - "${RIN_PORT:-3000}:3000"
     volumes:
@@ -36,7 +38,7 @@ services:
           "CMD",
           "bun",
           "-e",
-          'const r = await fetch("http://127.0.0.1:3000/api/v1/health"); if (!r.ok) process.exit(1);',
+          'const r = await fetch("http://127.0.0.1:" + (process.env.PORT || 3000) + "/api/v1/health"); if (!r.ok) process.exit(1);',
         ]
       interval: 30s
       timeout: 5s
