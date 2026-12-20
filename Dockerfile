@@ -3,12 +3,12 @@
 FROM oven/bun:1.4.5-slim AS builder
 WORKDIR /app
 
-# Optional release channel ("release", "rc", "nightly"; legacy "alpha" maps to "rc") or exact semver pin (e.g. "1.0.2")
+# Optional release channel ("release", "nightly"; legacy "rc"/"alpha" map to "release") or exact semver pin (e.g. "1.2.0")
 ARG RIN_VERSION=""
 
 COPY package.json ./
 RUN if [ -n "${RIN_VERSION}" ]; then \
-      bun -e 'const v = (process.env.RIN_VERSION || "").trim(); if (v === "beta" || v === "dev") { console.error(`Unsupported Docker RIN_VERSION "${v}". Use release, rc, nightly, or an exact npm semver pin.`); process.exit(1); } if (v === "alpha") console.log("Notice: channel alpha has been merged into rc; resolving to rc."); const spec = v === "release" ? "latest" : v === "alpha" ? "rc" : v; const pkg = JSON.parse(await Bun.file("package.json").text()); pkg.dependencies["@openrin/preset-blog"] = spec; await Bun.write("package.json", JSON.stringify(pkg, null, 2) + "\n");'; \
+      bun -e 'const v = (process.env.RIN_VERSION || "").trim(); if (v === "beta" || v === "dev") { console.error(`Unsupported Docker RIN_VERSION "${v}". Use release, nightly, or an exact npm semver pin.`); process.exit(1); } if (v === "alpha" || v === "rc") console.log(`Notice: channel ${v} has been merged into release; resolving to latest.`); const spec = v === "release" || v === "alpha" || v === "rc" ? "latest" : v; const pkg = JSON.parse(await Bun.file("package.json").text()); pkg.dependencies["@openrin/preset-blog"] = spec; await Bun.write("package.json", JSON.stringify(pkg, null, 2) + "\n");'; \
     fi && \
     bun install --no-cache
 

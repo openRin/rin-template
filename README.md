@@ -36,8 +36,7 @@ At deploy time, `.github/workflows/deploy.yml` reads the `RIN_VERSION` repositor
 
 | `RIN_VERSION` Value | Source / npm Tag | Best For |
 | :--- | :--- | :--- |
-| `release` (default) | npm `latest` | Production blogs (tracks stable releases) |
-| `rc` | npm `rc` | Release candidates ahead of stable (legacy `alpha` aliases `rc`) |
+| `release` (default) | npm `latest` | Production blogs (tracks stable releases; legacy `rc`/`alpha` alias `release`) |
 | `nightly` | npm `nightly` | Daily automated snapshots (01:30 UTC) |
 | `dev` | Source build (`openRin/sdk` + `openRin/Rin` `main`) | Bleeding-edge testing only (not published to npm; unstable — back up D1 data before switching, not recommended for production) |
 | `1.0.0` / `1.0.1` | Exact npm semver pin | Fully frozen deployments |
@@ -72,7 +71,7 @@ Then re-run the deploy workflow (or manage plugins from **Admin → Plugins & Up
 
 | Variable | Description |
 | :--- | :--- |
-| `RIN_VERSION` | Release channel (`release`, `rc`, `nightly`, `dev`; legacy `alpha` maps to `rc`) or exact semver pin (e.g. `1.0.0`) |
+| `RIN_VERSION` | Release channel (`release`, `nightly`, `dev`; legacy `rc`/`alpha` map to `release`) or exact semver pin (e.g. `1.2.0`) |
 | `RIN_PLUGINS` | Extra GitHub/npm plugins bundled at build time |
 | `SITE_DOMAIN` | Custom domain for Static Page Cache (e.g. `blog.example.com`) |
 | `WORKER_NAME` | Override Cloudflare Worker name (default: `rin-blog` from `wrangler.jsonc`) |

@@ -36,8 +36,7 @@
 
 | `RIN_VERSION` 取值 | 来源 / npm Tag | 适用场景 |
 | :--- | :--- | :--- |
-| `release`（默认） | npm `latest` | 生产博客站点（跟随正式稳定版） |
-| `rc` | npm `rc` | 正式版发布前的候选版本（历史 `alpha` 自动映射到 `rc`） |
+| `release`（默认） | npm `latest` | 生产博客站点（跟随正式稳定版；历史 `rc`、`alpha` 自动映射到 `release`） |
 | `nightly` | npm `nightly` | 每日自动构建快照（UTC 01:30） |
 | `dev` | 源码构建（`openRin/sdk` + `openRin/Rin` `main` 分支） | 仅用于前沿测试（不发布到 npm；存在不稳定风险，切换前请务必备份 D1 数据，不建议用于生产环境） |
 | `1.0.0` / `1.0.1` | 精确 npm 版本号 | 需要完全冻结依赖版本时使用 |
@@ -72,7 +71,7 @@ openRin/plugin-db-migrator#main
 
 | 变量名 | 说明 |
 | :--- | :--- |
-| `RIN_VERSION` | 发布频道（`release`、`rc`、`nightly`、`dev`；历史 `alpha` 自动映射到 `rc`）或精确版本号（如 `1.0.0`） |
+| `RIN_VERSION` | 发布频道（`release`、`nightly`、`dev`；历史 `rc`、`alpha` 自动映射到 `release`）或精确版本号（如 `1.2.0`） |
 | `RIN_PLUGINS` | 构建时额外打包的 GitHub / npm 插件列表 |
 | `SITE_DOMAIN` | 自定义域名，设置后自动配置静态页面加速（如 `blog.example.com`） |
 | `WORKER_NAME` | 覆盖 Worker 名称（默认取 `wrangler.jsonc` 中的 `rin-blog`） |

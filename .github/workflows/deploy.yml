@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release channel (release, rc, nightly, dev) or exact version (e.g. 1.0.1). Legacy 'alpha' maps to 'rc'. Warning: dev builds from openRin/sdk + openRin/Rin main source and may be unstable."
+        description: "Release channel (release, nightly, dev) or exact version (e.g. 1.2.0). Legacy 'rc'/'alpha' map to 'release'. Warning: dev builds from openRin/sdk + openRin/Rin main source and may be unstable."
         type: string
         required: false
   # Uncomment to auto-upgrade on a weekly schedule (Mondays at 02:00 UTC):
@@ -46,13 +46,13 @@ jobs:
               NPM_SPEC="latest"
               INSTALL_MODE="npm"
               ;;
-            "alpha")
-              echo "::notice::Channel 'alpha' has been merged into 'rc'; resolving to 'rc'."
-              RIN_VERSION="rc"
-              NPM_SPEC="rc"
+            "rc"|"alpha")
+              echo "::notice::Channel '${RAW}' has been merged into 'release'; resolving to 'release' (latest)."
+              RIN_VERSION="release"
+              NPM_SPEC="latest"
               INSTALL_MODE="npm"
               ;;
-            "rc"|"nightly")
+            "nightly")
               RIN_VERSION="${RAW}"
               NPM_SPEC="${RAW}"
               INSTALL_MODE="npm"
@@ -64,7 +64,7 @@ jobs:
               echo "::warning::RIN_VERSION=dev builds directly from openRin/sdk@main and openRin/Rin@main source (not published to npm). The dev channel may contain breaking or unstable changes — back up your D1 database before deploying and avoid using dev in production."
               ;;
             "beta")
-              echo "::error::Channel 'beta' has been removed. Use one of the supported channels (release, rc, nightly, dev) — e.g. 'rc' for release candidates — or an exact semver version (e.g. 1.0.1)."
+              echo "::error::Channel 'beta' has been removed. Use one of the supported channels (release, nightly, dev) or an exact semver version (e.g. 1.2.0)."
               exit 1
               ;;
             *)
