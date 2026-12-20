@@ -26,7 +26,7 @@ Zero-code starter template for deploying an OpenRin blog on Cloudflare Workers +
 ## Branching & Release Governance
 
 - Maintain a single default branch (`main`).
-- 4 npm dist-tag channels are supported in `RIN_VERSION` / `workflow_dispatch`: `release` (maps to `latest`), `rc`, `alpha`, and `nightly`, plus exact semver pins (e.g. `1.0.0`, `1.0.1`).
+- 3 primary npm dist-tag channels are supported in `RIN_VERSION` / `workflow_dispatch`: `release` (maps to `latest`), `rc` (legacy `alpha` resolves to `rc`), and `nightly`, plus exact semver pins (e.g. `1.0.0`, `1.0.1`).
 - `dev` (`openRin/sdk` + `openRin/Rin` `main` branches) is source-only and never published to npm; when `RIN_VERSION=dev` is selected, CI emits an instability/backup warning and builds all `@openrin/*` SDK and blog packages directly from `openRin/sdk` `main` and `openRin/Rin` `main` source tarballs (wired via `package.json` `overrides`). Removed channel `beta` MUST fail fast in CI with an actionable error.
 - Commits: Conventional (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`).
 - Keep `README.md` and `README_zh_CN.md` in sync whenever workflow inputs, variables, channels, or starter files change.
