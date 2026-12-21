@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        # Optional: override @openrin/preset-blog channel/version (e.g. release, rc, alpha, nightly, 1.0.2)
+        # Optional: override @openrin/preset-blog channel/version (e.g. release, nightly, 1.0.2)
         RIN_VERSION: ${RIN_VERSION:-}
         # Optional: extra GitHub/npm plugins bundled at build time (rebuild with `docker compose up -d --build`)
         RIN_PLUGINS: ${RIN_PLUGINS:-}
@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 15s
     ports:
-      - "${RIN_PORT:-3000}:3000"
+      - "${RIN_BIND:-127.0.0.1}:${RIN_PORT:-3000}:3000"
     volumes:
       # Persists SQLite database (./data/rin.sqlite) and local media bucket (./data/bucket/)
       - ./data:/data

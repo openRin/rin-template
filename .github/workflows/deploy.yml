@@ -17,6 +17,9 @@ concurrency:
   group: deploy-rin-blog
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     name: Build & Deploy to Cloudflare Workers

@@ -43,6 +43,8 @@ jobs:
           MANAGED_FILES=(
             "package.json"
             ".gitignore"
+            "Dockerfile"
+            ".dockerignore"
             ".github/workflows/deploy.yml"
             ".github/workflows/sync-template.yml"
           )
@@ -130,7 +132,7 @@ jobs:
 
           \`\`\`bash
           git clone --depth 1 https://github.com/openRin/rin-template.git /tmp/rin-template-upstream
-          mkdir -p .github/workflows && cp /tmp/rin-template-upstream/package.json /tmp/rin-template-upstream/.gitignore . && cp /tmp/rin-template-upstream/.github/workflows/deploy.yml /tmp/rin-template-upstream/.github/workflows/sync-template.yml .github/workflows/
+          mkdir -p .github/workflows && cp /tmp/rin-template-upstream/package.json /tmp/rin-template-upstream/.gitignore /tmp/rin-template-upstream/Dockerfile /tmp/rin-template-upstream/.dockerignore . && cp /tmp/rin-template-upstream/.github/workflows/deploy.yml /tmp/rin-template-upstream/.github/workflows/sync-template.yml .github/workflows/
           rm -rf /tmp/rin-template-upstream && git diff --stat
           \`\`\`
 

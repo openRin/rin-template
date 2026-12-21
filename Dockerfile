@@ -36,13 +36,13 @@ ENV NODE_ENV=production \
     DATA_DIR=/data \
     LOCAL_BUCKET=true
 
-RUN mkdir -p /data && chown bun:bun /app /data
+RUN mkdir -p /data && chown bun:bun /data
 
-COPY --from=builder --chown=bun:bun /app/package.json ./
-COPY --from=builder --chown=bun:bun /app/rin.config.ts ./
-COPY --from=builder --chown=bun:bun /app/wrangler.jsonc ./
-COPY --from=builder --chown=bun:bun /app/node_modules ./node_modules
-COPY --from=builder --chown=bun:bun /app/.rin/dist ./.rin/dist
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/rin.config.ts ./
+COPY --from=builder /app/wrangler.jsonc ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.rin/dist ./.rin/dist
 
 USER bun
 

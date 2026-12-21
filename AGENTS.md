@@ -15,7 +15,7 @@ Zero-code starter template for deploying an OpenRin blog on Cloudflare Workers +
 ## Upstream Template Sync Workflow (`sync-template.yml`)
 
 - `.github/workflows/sync-template.yml` runs on `workflow_dispatch` and weekly (`0 4 * * 1`), guarded by `github.repository != 'openRin/rin-template'`.
-- It syncs ONLY template-managed files (`package.json`, `.gitignore`, `.github/workflows/deploy.yml`, `.github/workflows/sync-template.yml`) and MUST NEVER overwrite user-owned files (`wrangler.jsonc`, `rin.config.ts`, `README*`).
+- It syncs ONLY template-managed files (`package.json`, `.gitignore`, `Dockerfile`, `.dockerignore`, `.github/workflows/deploy.yml`, `.github/workflows/sync-template.yml`) and MUST NEVER overwrite user-owned files (`wrangler.jsonc`, `rin.config.ts`, `README*`).
 - Uses `secrets.TEMPLATE_SYNC_TOKEN || github.token` to push `chore/sync-rin-template` and open/update a PR; when `.github/workflows/*.yml` changes and `GITHUB_TOKEN` lacks `workflow` scope, it gracefully falls back to opening/updating an issue with `git diff --stat` and local sync instructions (exiting 0).
 
 ## CI Guard (`openRin/rin-template`)

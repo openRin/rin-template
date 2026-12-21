@@ -49,7 +49,7 @@ Uncomment the `schedule` trigger in `.github/workflows/deploy.yml` if you want w
 
 `.github/workflows/sync-template.yml` checks `openRin/rin-template` weekly (Mondays at 04:00 UTC) and can also be triggered manually anytime from **Actions → Sync Upstream Template → Run workflow**:
 
-- Syncs only template-managed files (`package.json`, `.gitignore`, `.github/workflows/deploy.yml`, `.github/workflows/sync-template.yml`) and **never** overwrites your `wrangler.jsonc`, `rin.config.ts`, or `README*`.
+- Syncs only template-managed files (`package.json`, `.gitignore`, `Dockerfile`, `.dockerignore`, `.github/workflows/deploy.yml`, `.github/workflows/sync-template.yml`) and **never** overwrites your `wrangler.jsonc`, `rin.config.ts`, or `README*`.
 - Opens or updates a pull request (`chore/sync-rin-template`) when updates are available.
 - Because GitHub's default `GITHUB_TOKEN` cannot push changes under `.github/workflows/`, workflow updates automatically fall back to opening an issue with the diff and copy-paste local sync commands. To enable automatic workflow PRs, add an optional Personal Access Token with `workflow` scope as an Actions secret named `TEMPLATE_SYNC_TOKEN`.
 
@@ -93,15 +93,15 @@ mkdir -p data && SITE_ORIGIN=https://blog.example.com docker compose up -d --bui
 
 - **SQLite Persistence (`./data`)**: All blog content and settings live in `./data/rin.sqlite` (WAL mode, migrations applied automatically on startup). Back up `./data` to back up your entire site. The container runs as non-root user `bun` (UID `1000`); if Docker created `./data` as `root`, run `chown -R 1000:1000 data`.
 - **Media Storage (Local Disk vs. External S3 / MinIO / R2)**: By default `LOCAL_BUCKET=true` stores uploaded media on disk under `./data/bucket/`. To use external S3-compatible object storage (MinIO, AWS S3, Cloudflare R2, etc.), set `LOCAL_BUCKET=false` and configure your bucket credentials in **Admin → Settings**.
-- **Reverse Proxy & `SITE_ORIGIN`**: Put Caddy, Nginx, or Traefik in front of port `3000` (override host port via `RIN_PORT`) for TLS termination, and set `SITE_ORIGIN=https://blog.example.com` so canonical URLs, RSS/sitemap links, OAuth callbacks, and notifications use your public HTTPS origin.
-- **Upgrades & Extra Plugins**: Rebuild with `docker compose up -d --build` to pick up new `@openrin/preset-blog` releases (or pass `RIN_VERSION=rc` / `RIN_PLUGINS="openRin/plugin-db-migrator#main"`).
+- **Reverse Proxy & `SITE_ORIGIN`**: Put Caddy, Nginx, or Traefik in front of port `3000` (binds to `127.0.0.1:3000` by default; override via `RIN_BIND` / `RIN_PORT`) for TLS termination, and set `SITE_ORIGIN=https://blog.example.com` so canonical URLs, RSS/sitemap links, OAuth callbacks, and notifications use your public HTTPS origin.
+- **Upgrades & Extra Plugins**: Rebuild with `docker compose up -d --build` to pick up new `@openrin/preset-blog` releases (or pass `RIN_VERSION=nightly` / `RIN_PLUGINS="openRin/plugin-db-migrator#main"`).
 
 ### Running Directly with Bun (No Docker)
 
 ```bash
 bun install
 bun run build
-SITE_ORIGIN=https://blog.example.com bun run start -- --host 0.0.0.0 --port 3000 --data-dir ./data
+SITE_ORIGIN=https://blog.example.com bun run start -- --host 127.0.0.1 --port 3000 --data-dir ./data
 ```
 
 ## Local Development

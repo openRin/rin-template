@@ -49,7 +49,7 @@
 
 `.github/workflows/sync-template.yml` 每周（周一 UTC 04:00）自动检查 `openRin/rin-template` 更新，也可随时在 **Actions → Sync Upstream Template → Run workflow** 中一键手动触发：
 
-- 仅同步模板托管文件（`package.json`、`.gitignore`、`.github/workflows/deploy.yml`、`.github/workflows/sync-template.yml`），**绝不**覆盖你的 `wrangler.jsonc`、`rin.config.ts` 或 `README*`。
+- 仅同步模板托管文件（`package.json`、`.gitignore`、`Dockerfile`、`.dockerignore`、`.github/workflows/deploy.yml`、`.github/workflows/sync-template.yml`），**绝不**覆盖你的 `wrangler.jsonc`、`rin.config.ts` 或 `README*`。
 - 检测到更新时自动创建或更新 Pull Request（`chore/sync-rin-template`）。
 - 由于 GitHub 默认的 `GITHUB_TOKEN` 无权修改 `.github/workflows/` 下的文件，当包含工作流变更时会自动回退为创建/更新一个 GitHub Issue，附上变更摘要与一键复制的本地同步命令；如需全自动创建工作流 PR，可在 **Actions → Secrets** 中可选配置带 `workflow` 权限的 PAT 为 `TEMPLATE_SYNC_TOKEN`。
 
@@ -93,15 +93,15 @@ mkdir -p data && SITE_ORIGIN=https://blog.example.com docker compose up -d --bui
 
 - **SQLite 数据持久化（`./data`）**：全部文章、评论与站点配置均保存在 `./data/rin.sqlite`（开启 WAL 模式，启动时自动执行数据库迁移），备份 `./data` 目录即可备份整站。容器以非 root 用户 `bun`（UID `1000`）运行；若 `./data` 由 Docker 自动以 `root` 创建，可执行 `chown -R 1000:1000 data`。
 - **媒体存储（本地磁盘 vs. 外部 S3 / MinIO / R2）**：默认开启 `LOCAL_BUCKET=true`，上传的媒体文件直接保存在 `./data/bucket/`；如需改用 MinIO、AWS S3、Cloudflare R2 等外部对象存储，将 `LOCAL_BUCKET=false` 并在 **管理后台 → 设置** 中配置对象存储参数即可。
-- **反向代理与 `SITE_ORIGIN`**：建议使用 Caddy、Nginx 或 Traefik 反代宿主机 `3000` 端口（可通过 `RIN_PORT` 修改）并启用 HTTPS，同时设置 `SITE_ORIGIN=https://blog.example.com`，确保站点 Canonical URL、RSS / Sitemap、OAuth 回调与通知链接使用正确的公网域名。
-- **升级与扩展插件**：重新执行 `docker compose up -d --build` 即可拉取最新 `@openrin/preset-blog`（也可通过 `RIN_VERSION=rc` 或 `RIN_PLUGINS="openRin/plugin-db-migrator#main"` 指定频道与扩展插件）。
+- **反向代理与 `SITE_ORIGIN`**：默认仅绑定宿主机 `127.0.0.1:3000`（可通过 `RIN_BIND` / `RIN_PORT` 调整），建议使用 Caddy、Nginx 或 Traefik 反代该端口并启用 HTTPS，同时设置 `SITE_ORIGIN=https://blog.example.com`，确保站点 Canonical URL、RSS / Sitemap、OAuth 回调与通知链接使用正确的公网域名。
+- **升级与扩展插件**：重新执行 `docker compose up -d --build` 即可拉取最新 `@openrin/preset-blog`（也可通过 `RIN_VERSION=nightly` 或 `RIN_PLUGINS="openRin/plugin-db-migrator#main"` 指定频道与扩展插件）。
 
 ### 直接使用 Bun 运行（无需 Docker）
 
 ```bash
 bun install
 bun run build
-SITE_ORIGIN=https://blog.example.com bun run start -- --host 0.0.0.0 --port 3000 --data-dir ./data
+SITE_ORIGIN=https://blog.example.com bun run start -- --host 127.0.0.1 --port 3000 --data-dir ./data
 ```
 
 ## 本地开发
