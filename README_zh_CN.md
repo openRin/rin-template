@@ -78,6 +78,7 @@ openRin/plugin-db-migrator#main
 | `DB_NAME` | 覆盖 D1 数据库名称（默认取 `wrangler.jsonc` 中的 `rin-blog`） |
 | `D1_LOCATION` | 新建 D1 数据库的地区提示（`apac`、`wnam`、`enam`、`weur`、`eeur`、`oc`，默认 `apac`） |
 | `QUEUE_NAME` | 覆盖 Cloudflare Queue 队列名（默认 `rin-blog-tasks`） |
+| `WORKER_CRONS` | 使用逗号分隔的 Cron 表达式覆盖 Worker 定时触发器（默认 `0 * * * *`，用于每小时统计压缩、会话清理与友链健康检查），或设为 `off` / `none` / `false` 以在 Cloudflare 免费套餐 Cron 配额已满时禁用 |
 
 ## VPS 自托管部署（Docker / Bun）
 

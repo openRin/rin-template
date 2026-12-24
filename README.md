@@ -78,6 +78,7 @@ Then re-run the deploy workflow (or manage plugins from **Admin → Plugins & Up
 | `DB_NAME` | Override D1 database name (default: `rin-blog` from `wrangler.jsonc`) |
 | `D1_LOCATION` | Region hint for new D1 databases (`apac`, `wnam`, `enam`, `weur`, `eeur`, `oc`; default: `apac`) |
 | `QUEUE_NAME` | Override Cloudflare Queue name (default: `rin-blog-tasks`) |
+| `WORKER_CRONS` | Override Worker cron triggers with comma-separated expressions (default: `0 * * * *` for hourly analytics compaction, session pruning, and friends health check), or set to `off` / `none` / `false` to disable when your Cloudflare Free-Tier cron quota is full |
 
 ## Self-Hosting on a VPS (Docker / Bun)
 
