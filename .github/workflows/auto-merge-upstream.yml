@@ -1,0 +1,24 @@
+name: Auto Approve and Merge Upstream PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    # 仅针对仓库所有者（即你的 PAT）创建的 PR 生效，避免误合并其他外部 PR
+    if: github.event.pull_request.user.login == github.repository_owner
+    steps:
+      - name: Approve and Auto-Merge
+        env:
+          # 使用默认 GITHUB_TOKEN，与创建 PR 的 PAT 身份错开
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_URL="${{ github.event.pull_request.html_url }}"
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --merge --delete-branch "$PR_URL"
