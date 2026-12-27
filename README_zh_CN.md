@@ -55,6 +55,7 @@
 
 ### 自动合并PR
 **第一步**：按照上方指引创建PAT并写入Secrets
+
 **第二步**：开启自动合并与 Actions 审批权限
 
 1. 点击仓库顶部 Settings > General。
