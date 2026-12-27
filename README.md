@@ -53,6 +53,37 @@ Uncomment the `schedule` trigger in `.github/workflows/deploy.yml` if you want w
 - Opens or updates a pull request (`chore/sync-rin-template`) when updates are available.
 - Because GitHub's default `GITHUB_TOKEN` cannot push changes under `.github/workflows/`, workflow updates automatically fall back to opening an issue with the diff and copy-paste local sync commands. To enable automatic workflow PRs, add an optional Personal Access Token with `workflow` scope as an Actions secret named `TEMPLATE_SYNC_TOKEN`.
 
+### Auto-Merge PRs
+
+>[!IMPORTANT]
+>Built-in author verification is enabled: PRs not opened by the repository owner will not be auto-merged, protecting public repositories from malicious PR injections.
+>
+>PRs created by **Sync Upstream Template** are authored using the configured PAT. Make sure to use the repository owner's PAT for auto-merge to function properly.
+
+**Step 1**: Create a PAT and add it to repository Secrets as instructed above.
+
+**Step 2**: Enable Auto-Merge & Actions Approval Permissions
+
+1. Go to **Settings** > **General**.
+2. Under the **Pull requests** section, check **Allow auto-merge** (requires a public repository).
+3. In the left sidebar, navigate to **Actions** > **General**.
+4. Under **Workflow permissions**, select *Read and write permissions*, check *Allow GitHub Actions to create and approve pull requests*, and click **Save**.
+
+**Step 3**: Configure Branch Rulesets (required to trigger auto-approval)
+
+1. Go to **Settings** > **Rules** > **Rulesets** > **New ruleset** > **New branch ruleset**.
+2. Set any **Ruleset Name**.
+3. Set **Enforcement status** to **Active**.
+4. **Target branches**: Click **Add target** > **Include default branch**.
+5. **Bypass list**: Keep this empty (ensure neither your account nor Admin is included).
+6. **Branch rules**:
+	- Check **Require a pull request before merging**.
+	- Expand the option and set **Required approvals** to `1`.
+7. Click **Create** at the bottom to save.
+
+#### Verification
+Manually edit `deploy.yml` and trigger the **Sync Upstream Template** workflow. Once the PR is created, **Auto Merge PR** will run automatically. When the workflow completes, refresh the PR list to verify that the PR has been merged and `deploy.yml` has reverted to its upstream state.
+
 ## Upgrading from Rin v0.3.x
 
 Migrating an existing Rin v0.3.x deployment? See the [Rin v0.3.x → v1 Migration Guide](https://docs.openrin.org/en/guide/migration-v0).
