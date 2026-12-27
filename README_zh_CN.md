@@ -53,6 +53,29 @@
 - 检测到更新时自动创建或更新 Pull Request（`chore/sync-rin-template`）。
 - 由于 GitHub 默认的 `GITHUB_TOKEN` 无权修改 `.github/workflows/` 下的文件，当包含工作流变更时会自动回退为创建/更新一个 GitHub Issue，附上变更摘要与一键复制的本地同步命令；如需全自动创建工作流 PR，可在 **Actions → Secrets** 中可选配置带 `workflow` 权限的 PAT 为 `TEMPLATE_SYNC_TOKEN`。
 
+### 自动合并PR
+**第一步**：按照上方指引创建PAT并写入Secrets
+**第二步**：开启自动合并与 Actions 审批权限
+
+1. 点击仓库顶部 Settings > General。
+2. 向下滚动到 Pull requests 区域，勾选 Allow auto-merge（仓库必须是Public才能打开这个选项）。
+3. 接着点击左侧 Actions > General。
+4. 向下滚动到最底部的 Workflow permissions，选择 *Read and write permissions*，勾选 *Allow GitHub Actions to create and approve pull requests*，点击 Save 保存。
+
+**第三步**：配置分支规则集（为了让审批能自动触发）
+
+1. 点击仓库顶部 Settings >  Rules > Rulesets >  New ruleset >  New branch ruleset。
+2. Ruleset Name 随便填。
+3. Enforcement status 选择 Active（激活）。
+4. Target branches：点击 Add target > 点击 Include default branch。
+5. Bypass list：保持空列表（确保你的账号和 Admin 都不在里面）。
+6. Branch rules：
+	- 勾选 Require a pull request before merging。
+	- 展开后将 Required approvals 设为 1。
+7. 滚动到页面最底部，点击绿色按钮 Create 保存。
+#### 验证合并效果
+手动修改deploy.yml的内容，运行Action：**Sync Upstream Template**，等待其创建PR，创建完成后**Auto Approve and Merge Upstream PR**会自动运行，如果配置正确，等待执行完毕，刷新PR列表会发现PR已自动合并，deploy.yml已恢复原状，证明可以正常自动更新。
+
 ## 从 Rin v0.3.x 升级
 
 如果你正在迁移现有的 Rin v0.3.x 站点，请参阅 [Rin v0.3.x → v1 迁移指南](https://docs.openrin.org/guide/migration-v0)。
