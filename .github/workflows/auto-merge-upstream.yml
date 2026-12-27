@@ -1,4 +1,4 @@
-name: Auto Approve and Merge Upstream PR
+name: Auto Merge PR
 
 on:
   pull_request:
