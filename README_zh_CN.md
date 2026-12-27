@@ -54,6 +54,11 @@
 - 由于 GitHub 默认的 `GITHUB_TOKEN` 无权修改 `.github/workflows/` 下的文件，当包含工作流变更时会自动回退为创建/更新一个 GitHub Issue，附上变更摘要与一键复制的本地同步命令；如需全自动创建工作流 PR，可在 **Actions → Secrets** 中可选配置带 `workflow` 权限的 PAT 为 `TEMPLATE_SYNC_TOKEN`。
 
 ### 自动合并PR
+
+>[!important]
+>已包含自动校验，如果非代码所有者创建的PR不会自动合并，避免公开仓库被植入病毒PR，请放心使用！
+>Sync Upstream Template创建的PR是以提供的PAT用户身份创建的，请使用仓库所有者的PAT以确保自动合并正常运行.
+
 **第一步**：按照上方指引创建PAT并写入Secrets
 
 **第二步**：开启自动合并与 Actions 审批权限
@@ -75,7 +80,7 @@
 	- 展开后将 Required approvals 设为 1。
 7. 滚动到页面最底部，点击绿色按钮 Create 保存。
 #### 验证合并效果
-手动修改deploy.yml的内容，运行Action：**Sync Upstream Template**，等待其创建PR，创建完成后**Auto Approve and Merge Upstream PR**会自动运行，如果配置正确，等待执行完毕，刷新PR列表会发现PR已自动合并，deploy.yml已恢复原状，证明可以正常自动更新。
+手动修改deploy.yml的内容，运行Action：**Sync Upstream Template**，等待其创建PR，创建完成后**Auto Merge PR**会自动运行，如果配置正确，等待执行完毕，刷新PR列表会发现PR已自动合并，deploy.yml已恢复原状，证明可以正常自动更新。
 
 ## 从 Rin v0.3.x 升级
 
